@@ -1,0 +1,55 @@
+    version: '3.8'
+    services:
+      news-fetcher:
+        build: ./news-fetcher
+        ports:
+          - "8001:8001"
+        depends_on:
+          - redis
+        networks:
+          - news_net
+
+      news-frontend:
+        build: ./news-frontend
+        ports:
+          - "8000:8000"
+        networks:
+          - news_net
+
+      news-processor:
+        build: ./news-processor
+        ports:
+          - "8002:8002"
+        depends_on:
+          - redis
+        networks:
+          - news_net
+      
+      mongodb:
+        image: mongo:latest
+        ports:
+          - 27011:27017
+        networks:
+          - news_net
+      
+      redis:
+        image: redis:6-alpine
+        ports:
+          - "6379:6379"
+        networks:
+          - news_net
+        volumes:
+          - /etc/redis/redis2.conf:/tmp/redis.conf
+          - redis_data:/var/lib/redis
+        command: [ "redis-server", "/tmp/redis.conf"]
+        
+        
+      
+
+    networks:
+      news_net:
+        driver: bridge
+
+    
+    volumes:
+      redis_data:
